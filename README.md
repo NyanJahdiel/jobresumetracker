@@ -40,10 +40,10 @@ The project began as a job-application tracker. Its focus has since changed: **a
 | FastAPI API and interactive documentation | Implemented |
 | MySQL connection and ORM models | Implemented |
 | Alembic baseline and user/profile ownership migration | Implemented |
-| User registration and JWT login routes | Implemented; testing in progress |
-| Candidate profile create/read/update routes | Implemented; testing in progress |
-| User-scoped job create/list/detail routes | Implemented; testing in progress |
-| Cross-account authorization tests | Not yet automated |
+| User registration and JWT login routes | Implemented; automated tests |
+| Candidate profile create/read/update routes | Implemented; automated tests |
+| User-scoped job create/list/detail routes | Implemented; automated tests |
+| Cross-account authorization tests | Automated (two-user isolation) |
 | Authenticated resume upload, section suggestions, and explicit confirmation | Implemented in source; needs local endpoint testing |
 | Job-description analysis and skill-gap matching | Not implemented |
 | AI resume/cover-letter generation | Not implemented |
@@ -120,11 +120,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-The checked-in `requirements.txt` is not yet synchronized with all recently added modules. Until it is updated, install these additional development dependencies:
-
-```powershell
-python -m pip install alembic "pwdlib[argon2]" PyJWT "pydantic[email]" python-multipart
-```
+`requirements.txt` lists everything the app and the tests need, so this one install command is enough.
 
 ### 3. Configure environment variables
 
@@ -173,6 +169,16 @@ python -m uvicorn app.main:app --reload
 
 **Development note:** The current `app/main.py` still calls `Base.metadata.create_all(bind=engine)`. That is temporary; the intention is to rely on reviewed Alembic migrations for schema management.
 
+## Running the tests
+
+The tests use a temporary in-memory SQLite database, so MySQL does not need to be running and your real data is never touched. From the project folder, with the virtual environment active:
+
+```powershell
+python -m pytest
+```
+
+Add `-v` to see each test's name.
+
 ## API reference (current source code)
 
 | Method | Endpoint | Description | Authentication |
@@ -194,10 +200,9 @@ After authenticating, use `POST /profiles/me/resume` in Swagger UI with a `.pdf`
 
 Limits: maximum 30 PDF pages and 100,000 extracted characters. Scanned/image-only PDFs and encrypted documents are not supported. DOCX extraction includes ordinary body paragraphs and tables, but may miss text stored in headers, footers, or complex drawing objects.
 
-Install the additional parser dependencies listed in `requirements.txt`. Run extraction unit tests with:
+Run extraction unit tests with:
 
 ```powershell
-python -m pip install pytest
 python -m pytest tests/test_resume_extraction.py -q
 ```
 
@@ -220,7 +225,6 @@ This requires an existing candidate profile. Omitted fields stay unchanged; a fi
 For unit tests:
 
 ```powershell
-python -m pip install pytest
 python -m pytest tests/test_resume_extraction.py tests/test_resume_profile_parser.py -q
 ```
 
@@ -243,11 +247,12 @@ The API associates the job with the profile belonging to the authenticated user.
 1. [x] Set up FastAPI, SQLAlchemy and MySQL.
 2. [x] Add Alembic and introduce the `users` table.
 3. [x] Implement registration/login and authenticated profile/job routes in source code.
-4. [ ] Add automated authentication and authorization tests, including two-user isolation.
+4. [x] Add automated authentication and authorization tests, including two-user isolation.
 5. [ ] Resolve legacy tables and enforce non-null ownership constraints.
 6. [ ] Make fresh-database migrations reproducible and synchronize dependencies.
 7. [x] Implement authenticated PDF/DOCX text extraction preview (local endpoint verification pending).
-8. [ ] Review, confirm and persist extracted resume information before updating a profile.\n9. [ ] Extract job requirements and compare them against verified profile facts.
+8. [ ] Review, confirm and persist extracted resume information before updating a profile.
+9. [ ] Extract job requirements and compare them against verified profile facts.
 10. [ ] Implement LLM-assisted tailoring with human review and no fabricated qualifications.
 11. [ ] Redesign tailoring/document history and support PDF/DOCX export.
 12. [ ] Build a frontend and prepare for deployment.
