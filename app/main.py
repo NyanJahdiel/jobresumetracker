@@ -6,7 +6,7 @@ from . routers import jobs, profile, auth
 
 
 app = FastAPI(
-    title= "AI Resume Tailoring Platfor m",
+    title= "AI Resume Tailoring Platform",
     description= "Generate custom resumes and cvs using AI"
 )
 
