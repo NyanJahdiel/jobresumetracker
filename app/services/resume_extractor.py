@@ -1,8 +1,3 @@
-"""Extract plain text from small, text-based PDF and DOCX resumes.
-
-Uploads are processed in memory and are not persisted to disk or database.
-"""
-
 from io import BytesIO
 from pathlib import PurePath
 from zipfile import BadZipFile, ZipFile
